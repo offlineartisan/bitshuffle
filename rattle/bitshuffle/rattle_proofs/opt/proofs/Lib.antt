@@ -1,0 +1,67 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌/◌, ◌<◌, ◌^◌
+from RattleGenerated.Prelude use bit_and, bit_xor
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Numbers.Simd use get_or-zip_with, lanes
+use Rattle.bitshuffle_opt.crate.needs
+from Rattle.bitshuffle_opt.specs use MASK_S1, MASK_S2, MASK_S3, U64_MOD, delta_swap, lane_u64, trans8x8_u64
+from native.List use get_or, get_or-replicate, length, length-set, replicate
+from std.List use List, zip_with
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+
+pub simd_bin :
+    (op : ℕ → ℕ → ℕ) (a b r : List ℕ) (l : ℕ)
+    → r ≡ zip_with op a b
+    → l < length a → l < length b
+    → lane_u64 r l ≡ op (lane_u64 a l) (lane_u64 b l)
+simd_bin op a b r l eq ia ib =
+    ap (λ xs. get_or xs l 0) eq ∙ get_or-zip_with op a b l 0 0 0 ia ib
+
+pub simd_splat :
+    (v : ℕ) (r : List ℕ) (l : ℕ)
+    → r ≡ replicate 4 v → l < 4
+    → lane_u64 r l ≡ v
+simd_splat v r l eq lt =
+    grind (get_or-replicate, eq, lt)
+
+pub ruleset default_tactic = (with_elements, auto, lanes, length-set, get_or-zip_with, get_or-replicate)
+
+pub trans_bit_8x8_u64x4-returns {𝓁} : needs.trans_bit_8x8_u64x4-returns-goal {𝓁}
+trans_bit_8x8_u64x4-returns known l lt =
+    let hm1 = simd_splat MASK_S1 known.splat-m1.result l known.splat-m1.ensures.value lt in
+    let hm2 = simd_splat MASK_S2 known.splat-m2.result l known.splat-m2.ensures.value lt in
+    let hm3 = simd_splat MASK_S3 known.splat-m3.result l known.splat-m3.ensures.value lt in
+    let hs7 = simd_splat 7 known.splat-s7.result l known.splat-s7.ensures.value lt in
+    let hs14 = simd_splat 14 known.splat-s14.result l known.splat-s14.ensures.value lt in
+    let hs28 = simd_splat 28 known.splat-s28.result l known.splat-s28.ensures.value lt in
+
+    let hsh1 = simd_bin (λ a b. a / 2 ^ (b % 64)) known.args.x known.splat-s7.result known.shr-sh1.result l known.shr-sh1.ensures.value omega omega in
+    let hxr1 = simd_bin bit_xor known.args.x known.shr-sh1.result known.bitxor-xr1.result l known.bitxor-xr1.ensures.value omega omega in
+    let ht1 = simd_bin bit_and known.bitxor-xr1.result known.splat-m1.result known.bitand-t1.result l known.bitand-t1.ensures.value omega omega in
+    let hls1 = simd_bin (λ a b. a * 2 ^ (b % 64) % 2 ^ 64) known.bitand-t1.result known.splat-s7.result known.shl-ls1.result l known.shl-ls1.ensures.value omega omega in
+    let hx1a = simd_bin bit_xor known.args.x known.bitand-t1.result known.bitxor-x1a.result l known.bitxor-x1a.ensures.value omega omega in
+    let hx1 = simd_bin bit_xor known.bitxor-x1a.result known.shl-ls1.result known.bitxor-x1.result l known.bitxor-x1.ensures.value omega omega in
+    let s1 : lane_u64 known.bitxor-x1.result l ≡ delta_swap 7 MASK_S1 (lane_u64 known.args.x l) =
+        grind_qf only (hm1, hs7, hsh1, hxr1, ht1, hls1, hx1a, hx1) in
+
+    let hsh2 = simd_bin (λ a b. a / 2 ^ (b % 64)) known.bitxor-x1.result known.splat-s14.result known.shr-sh2.result l known.shr-sh2.ensures.value omega omega in
+    let hxr2 = simd_bin bit_xor known.bitxor-x1.result known.shr-sh2.result known.bitxor-xr2.result l known.bitxor-xr2.ensures.value omega omega in
+    let ht2 = simd_bin bit_and known.bitxor-xr2.result known.splat-m2.result known.bitand-t2.result l known.bitand-t2.ensures.value omega omega in
+    let hls2 = simd_bin (λ a b. a * 2 ^ (b % 64) % 2 ^ 64) known.bitand-t2.result known.splat-s14.result known.shl-ls2.result l known.shl-ls2.ensures.value omega omega in
+    let hx2a = simd_bin bit_xor known.bitxor-x1.result known.bitand-t2.result known.bitxor-x2a.result l known.bitxor-x2a.ensures.value omega omega in
+    let hx2 = simd_bin bit_xor known.bitxor-x2a.result known.shl-ls2.result known.bitxor-x2.result l known.bitxor-x2.ensures.value omega omega in
+    let s2 : lane_u64 known.bitxor-x2.result l ≡ delta_swap 14 MASK_S2 (lane_u64 known.bitxor-x1.result l) =
+        grind_qf only (hm2, hs14, hsh2, hxr2, ht2, hls2, hx2a, hx2) in
+
+    let hsh3 = simd_bin (λ a b. a / 2 ^ (b % 64)) known.bitxor-x2.result known.splat-s28.result known.shr-sh3.result l known.shr-sh3.ensures.value omega omega in
+    let hxr3 = simd_bin bit_xor known.bitxor-x2.result known.shr-sh3.result known.bitxor-xr3.result l known.bitxor-xr3.ensures.value omega omega in
+    let ht3 = simd_bin bit_and known.bitxor-xr3.result known.splat-m3.result known.bitand-t3.result l known.bitand-t3.ensures.value omega omega in
+    let hls3 = simd_bin (λ a b. a * 2 ^ (b % 64) % 2 ^ 64) known.bitand-t3.result known.splat-s28.result known.shl-ls3.result l known.shl-ls3.ensures.value omega omega in
+    let hx3a = simd_bin bit_xor known.bitxor-x2.result known.bitand-t3.result known.bitxor-x3a.result l known.bitxor-x3a.ensures.value omega omega in
+    let hx3 = simd_bin bit_xor known.bitxor-x3a.result known.shl-ls3.result known.bitxor-out.result l known.bitxor-out.ensures.value omega omega in
+    let s3 : lane_u64 known.bitxor-out.result l ≡ delta_swap 28 MASK_S3 (lane_u64 known.bitxor-x2.result l) =
+        grind_qf only (hm3, hs28, hsh3, hxr3, ht3, hls3, hx3a, hx3) in
+
+    grind_qf only (s1, s2, s3)

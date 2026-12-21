@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "bitshuffle_base",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "bitshuffle_base_test",
+    crate = ":bitshuffle_base",
+)

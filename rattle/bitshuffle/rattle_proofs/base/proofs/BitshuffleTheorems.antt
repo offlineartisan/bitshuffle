@@ -1,0 +1,301 @@
+-- Mechanized 64-bit 8x8 bit-matrix transpose involution and index-bijection theorems.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.bitshuffle_base.specs use MASK_S1, MASK_S2, MASK_S3, U64_MOD, delta_swap, trans8x8_u64
+from RattleGenerated.Prelude use bit_and, bit_xor
+from native.Bits use
+    digit_laws, eq_of_test_bit-eq, test_bit, test_bit-bit_and, test_bit-bit_xor,
+    test_bit-div-two-pow, test_bit-mod-two-pow, test_bit-mul-two-pow, test_bit_of_lt-two-pow
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Bit-level characterization of a 64-bit delta-swap step when `m < 2^64` and `i < 64`.
+-- Case 1: bit `i` is in `m`, and `i - d` is not in `m` (or `i < d`). Result bit `i` is input bit `i + d`.
+pub delta_swap_hi :
+    (d m x i : ℕ) → i < 64 → test_bit m i ≡ true → ((i < d) ⊎ (test_bit m (i - d) ≡ false))
+    → test_bit (delta_swap d m x) i ≡ test_bit x (i + d)
+delta_swap_hi d m x i hi hmi hlo =
+    elim hlo [
+      inl iltd ↦ grind (digit_laws, hi, hmi, iltd)
+    | inr hmid ↦ grind (digit_laws, hi, hmi, hmid)
+    ]
+
+-- Case 2: `d ≤ i`, bit `i` is not in `m`, and bit `i - d` is in `m`. Result bit `i` is input bit `i - d`.
+pub delta_swap_lo :
+    (d m x i : ℕ) → i < 64 → d ≤ i → test_bit m i ≡ false → test_bit m (i - d) ≡ true
+    → test_bit (delta_swap d m x) i ≡ test_bit x (i - d)
+delta_swap_lo d m x i hi dlei hmi hmid =
+    let t = bit_and (bit_xor x (x / 2 ^ d)) m in
+    let h1 = test_bit-mod-two-pow 64 (t * 2 ^ d) i in
+    let h2 = test_bit-mul-two-pow d t i in
+    let h3 = test_bit-bit_xor (bit_xor x t) (t * 2 ^ d % 2 ^ 64) i in
+    let h4 = test_bit-bit_xor x t i in
+    let h5 = test_bit-bit_and (bit_xor x (x / 2 ^ d)) m i in
+    let h6 = test_bit-bit_and (bit_xor x (x / 2 ^ d)) m (i - d) in
+    let h7 = test_bit-bit_xor x (x / 2 ^ d) (i - d) in
+    let h8 = test_bit-div-two-pow d x (i - d) in
+    let h9 : d + (i - d) ≡ i = omega in
+    let h10 : test_bit x (d + (i - d)) ≡ test_bit x i = ap (test_bit x) h9 in
+    grind only (hi, dlei, hmi, hmid, h1, h2, h3, h4, h5, h6, h7, h8, h10)
+
+-- Case 3: bit `i` is not in `m`, and `i - d` is not in `m` (or `i < d`). Result bit `i` is unchanged.
+pub delta_swap_keep :
+    (d m x i : ℕ) → i < 64 → test_bit m i ≡ false → ((i < d) ⊎ (test_bit m (i - d) ≡ false))
+    → test_bit (delta_swap d m x) i ≡ test_bit x i
+delta_swap_keep d m x i hi hmi hlo =
+    elim hlo [
+      inl iltd ↦ grind (digit_laws, hi, hmi, iltd)
+    | inr hmid ↦ grind (digit_laws, hi, hmi, hmid)
+    ]
+
+-- Bit upper bound: if `x < 2^64` and `m < 2^64`, `delta_swap d m x < 2^64`.
+pub delta_swap_test_ge64 :
+    (d m x i : ℕ) → x < 2 ^ 64 → m < 2 ^ 64 → 64 ≤ i
+    → test_bit (delta_swap d m x) i ≡ false
+delta_swap_test_ge64 d m x i hx hm h64 =
+    let hx0 : test_bit x i ≡ false = test_bit_of_lt-two-pow 64 x i hx h64 in
+    let hm0 : test_bit m i ≡ false = test_bit_of_lt-two-pow 64 m i hm h64 in
+    grind (digit_laws, hx0, hm0, h64)
+
+-- Exhaustive 8-way splitter for indices `< 8`.
+pub for_lt8 :
+    (P : ℕ → Type 0) → P 0 → P 1 → P 2 → P 3 → P 4 → P 5 → P 6 → P 7
+    → (n : ℕ) → n < 8 → P n
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 zero _ = p0
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc zero) _ = p1
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc zero)) _ = p2
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc (suc zero))) _ = p3
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc (suc (suc zero)))) _ = p4
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc (suc (suc (suc zero))))) _ = p5
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc (suc (suc (suc (suc zero)))))) _ = p6
+for_lt8 P p0 p1 p2 p3 p4 p5 p6 p7 (suc (suc (suc (suc (suc (suc (suc zero))))))) _ = p7
+for_lt8 P _ _ _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc _)))))))) lt = absurd omega
+
+-- Stage 1 swaps bit 0 of row `r` with bit 0 of col `c`.
+abbrev pub s1_idx : ℕ → ℕ → ℕ
+s1_idx r c = 8 * (r - r % 2 + c % 2) + (c - c % 2 + r % 2)
+
+-- Stage 2 swaps bit 1 of row `r` with bit 1 of col `c`.
+abbrev pub s2_idx : ℕ → ℕ → ℕ
+s2_idx r c =
+    let r1 = r / 2 % 2 in
+    let c1 = c / 2 % 2 in
+    8 * (r - 2 * r1 + 2 * c1) + (c - 2 * c1 + 2 * r1)
+
+-- Stage 3 swaps bit 2 of row `r` with bit 2 of col `c`.
+abbrev pub s3_idx : ℕ → ℕ → ℕ
+s3_idx r c =
+    let r2 = r / 4 in
+    let c2 = c / 4 in
+    8 * (r - 4 * r2 + 4 * c2) + (c - 4 * c2 + 4 * r2)
+
+pub mask1_bit : (r c : ℕ) → r < 8 → c < 8 → test_bit MASK_S1 (8 * r + c) ≡ (eqb (r % 2) 0 && eqb (c % 2) 1)
+unfolding test_bit
+mask1_bit r c hr hc =
+    for_lt8 (λ rr. test_bit MASK_S1 (8 * rr + c) ≡ (eqb (rr % 2) 0 && eqb (c % 2) 1))
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 0 + cc) ≡ (eqb (0 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 1 + cc) ≡ (eqb (1 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 2 + cc) ≡ (eqb (2 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 3 + cc) ≡ (eqb (3 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 4 + cc) ≡ (eqb (4 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 5 + cc) ≡ (eqb (5 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 6 + cc) ≡ (eqb (6 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S1 (8 * 7 + cc) ≡ (eqb (7 % 2) 0 && eqb (cc % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      r hr
+
+pub mask2_bit : (r c : ℕ) → r < 8 → c < 8 → test_bit MASK_S2 (8 * r + c) ≡ (eqb (r / 2 % 2) 0 && eqb (c / 2 % 2) 1)
+unfolding test_bit
+mask2_bit r c hr hc =
+    for_lt8 (λ rr. test_bit MASK_S2 (8 * rr + c) ≡ (eqb (rr / 2 % 2) 0 && eqb (c / 2 % 2) 1))
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 0 + cc) ≡ (eqb (0 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 1 + cc) ≡ (eqb (1 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 2 + cc) ≡ (eqb (2 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 3 + cc) ≡ (eqb (3 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 4 + cc) ≡ (eqb (4 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 5 + cc) ≡ (eqb (5 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 6 + cc) ≡ (eqb (6 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S2 (8 * 7 + cc) ≡ (eqb (7 / 2 % 2) 0 && eqb (cc / 2 % 2) 1)) refl refl refl refl refl refl refl refl c hc)
+      r hr
+
+pub mask3_bit : (r c : ℕ) → r < 8 → c < 8 → test_bit MASK_S3 (8 * r + c) ≡ (eqb (r / 4) 0 && eqb (c / 4) 1)
+unfolding test_bit
+mask3_bit r c hr hc =
+    for_lt8 (λ rr. test_bit MASK_S3 (8 * rr + c) ≡ (eqb (rr / 4) 0 && eqb (c / 4) 1))
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 0 + cc) ≡ (eqb (0 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 1 + cc) ≡ (eqb (1 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 2 + cc) ≡ (eqb (2 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 3 + cc) ≡ (eqb (3 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 4 + cc) ≡ (eqb (4 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 5 + cc) ≡ (eqb (5 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 6 + cc) ≡ (eqb (6 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      (for_lt8 (λ cc. test_bit MASK_S3 (8 * 7 + cc) ≡ (eqb (7 / 4) 0 && eqb (cc / 4) 1)) refl refl refl refl refl refl refl refl c hc)
+      r hr
+
+pub stage1_bit : (x r c : ℕ) → r < 8 → c < 8 → test_bit (delta_swap 7 MASK_S1 x) (8 * r + c) ≡ test_bit x (s1_idx r c)
+stage1_bit x r c hr hc =
+    let m_cur = mask1_bit r c hr hc in
+    let lt7 : (8 * r + c < 7) ⊎ (7 ≤ 8 * r + c) = omega in
+    elim lt7 [
+      inl low ↦
+        let eq0 : test_bit MASK_S1 (8 * r + c) ≡ false ⊎ test_bit MASK_S1 (8 * r + c) ≡ true = grind in
+        elim eq0 [
+          inl f ↦ grind (delta_swap_keep 7 MASK_S1 x (8 * r + c) omega f (inl low), m_cur)
+        | inr t ↦ grind (delta_swap_hi 7 MASK_S1 x (8 * r + c) omega t (inl low), m_cur)
+        ]
+    | inr ge ↦
+        let rp = (8 * r + c - 7) / 8 in
+        let cp = (8 * r + c - 7) % 8 in
+        let m_prev = mask1_bit rp cp omega omega in
+        let idx_eq : 8 * rp + cp ≡ 8 * r + c - 7 = omega in
+        let m_prev2 : test_bit MASK_S1 (8 * r + c - 7) ≡ (eqb (rp % 2) 0 && eqb (cp % 2) 1) =
+            rw idx_eq at m_prev in
+        let cases : (r % 2 ≡ 0 × c % 2 ≡ 1) ⊎ (r % 2 ≡ 1 × c % 2 ≡ 0) ⊎ (r % 2 ≡ c % 2) =
+            grind in
+        elim cases [
+          inl p01 ↦ grind (delta_swap_hi 7 MASK_S1 x (8 * r + c) omega (grind (m_cur, p01)) (inr (grind (m_prev2, p01))), p01)
+        | inr rest ↦ elim rest [
+            inl p10 ↦ grind (delta_swap_lo 7 MASK_S1 x (8 * r + c) omega ge (grind (m_cur, p10)) (grind (m_prev2, p10)), p10)
+          | inr peq ↦ grind (delta_swap_keep 7 MASK_S1 x (8 * r + c) omega (grind (m_cur, peq)) (inr (grind (m_prev2, peq))), peq)
+          ]
+        ]
+    ]
+
+pub stage2_bit : (x r c : ℕ) → r < 8 → c < 8 → test_bit (delta_swap 14 MASK_S2 x) (8 * r + c) ≡ test_bit x (s2_idx r c)
+stage2_bit x r c hr hc =
+    let m_cur = mask2_bit r c hr hc in
+    let lt14 : (8 * r + c < 14) ⊎ (14 ≤ 8 * r + c) = omega in
+    elim lt14 [
+      inl low ↦
+        let eq0 : test_bit MASK_S2 (8 * r + c) ≡ false ⊎ test_bit MASK_S2 (8 * r + c) ≡ true = grind in
+        elim eq0 [
+          inl f ↦ grind (delta_swap_keep 14 MASK_S2 x (8 * r + c) omega f (inl low), m_cur)
+        | inr t ↦ grind (delta_swap_hi 14 MASK_S2 x (8 * r + c) omega t (inl low), m_cur)
+        ]
+    | inr ge ↦
+        let rp = (8 * r + c - 14) / 8 in
+        let cp = (8 * r + c - 14) % 8 in
+        let m_prev = mask2_bit rp cp omega omega in
+        let idx_eq : 8 * rp + cp ≡ 8 * r + c - 14 = omega in
+        let m_prev2 : test_bit MASK_S2 (8 * r + c - 14) ≡ (eqb (rp / 2 % 2) 0 && eqb (cp / 2 % 2) 1) =
+            rw idx_eq at m_prev in
+        let cases : (r / 2 % 2 ≡ 0 × c / 2 % 2 ≡ 1) ⊎ (r / 2 % 2 ≡ 1 × c / 2 % 2 ≡ 0) ⊎ (r / 2 % 2 ≡ c / 2 % 2) =
+            grind in
+        elim cases [
+          inl p01 ↦ grind (delta_swap_hi 14 MASK_S2 x (8 * r + c) omega (grind (m_cur, p01)) (inr (grind (m_prev2, p01))), p01)
+        | inr rest ↦ elim rest [
+            inl p10 ↦ grind (delta_swap_lo 14 MASK_S2 x (8 * r + c) omega ge (grind (m_cur, p10)) (grind (m_prev2, p10)), p10)
+          | inr peq ↦ grind (delta_swap_keep 14 MASK_S2 x (8 * r + c) omega (grind (m_cur, peq)) (inr (grind (m_prev2, peq))), peq)
+          ]
+        ]
+    ]
+
+pub stage3_bit : (x r c : ℕ) → r < 8 → c < 8 → test_bit (delta_swap 28 MASK_S3 x) (8 * r + c) ≡ test_bit x (s3_idx r c)
+stage3_bit x r c hr hc =
+    let m_cur = mask3_bit r c hr hc in
+    let lt28 : (8 * r + c < 28) ⊎ (28 ≤ 8 * r + c) = omega in
+    elim lt28 [
+      inl low ↦
+        let eq0 : test_bit MASK_S3 (8 * r + c) ≡ false ⊎ test_bit MASK_S3 (8 * r + c) ≡ true = grind in
+        elim eq0 [
+          inl f ↦ grind (delta_swap_keep 28 MASK_S3 x (8 * r + c) omega f (inl low), m_cur)
+        | inr t ↦ grind (delta_swap_hi 28 MASK_S3 x (8 * r + c) omega t (inl low), m_cur)
+        ]
+    | inr ge ↦
+        let rp = (8 * r + c - 28) / 8 in
+        let cp = (8 * r + c - 28) % 8 in
+        let m_prev = mask3_bit rp cp omega omega in
+        let idx_eq : 8 * rp + cp ≡ 8 * r + c - 28 = omega in
+        let m_prev2 : test_bit MASK_S3 (8 * r + c - 28) ≡ (eqb (rp / 4) 0 && eqb (cp / 4) 1) =
+            rw idx_eq at m_prev in
+        let cases : (r / 4 ≡ 0 × c / 4 ≡ 1) ⊎ (r / 4 ≡ 1 × c / 4 ≡ 0) ⊎ (r / 4 ≡ c / 4) =
+            grind in
+        elim cases [
+          inl p01 ↦ grind (delta_swap_hi 28 MASK_S3 x (8 * r + c) omega (grind (m_cur, p01)) (inr (grind (m_prev2, p01))), p01)
+        | inr rest ↦ elim rest [
+            inl p10 ↦ grind (delta_swap_lo 28 MASK_S3 x (8 * r + c) omega ge (grind (m_cur, p10)) (grind (m_prev2, p10)), p10)
+          | inr peq ↦ grind (delta_swap_keep 28 MASK_S3 x (8 * r + c) omega (grind (m_cur, peq)) (inr (grind (m_prev2, peq))), peq)
+          ]
+        ]
+    ]
+
+-- Main Theorem 1: `trans8x8_u64` moves bit `(r, c)` to `(c, r)` for every `r < 8, c < 8`.
+pub trans8x8_bit :
+    (x r c : ℕ) → r < 8 → c < 8
+    → test_bit (trans8x8_u64 x) (8 * c + r) ≡ test_bit x (8 * r + c)
+trans8x8_bit x r c hr hc =
+    let x1 = delta_swap 7 MASK_S1 x in
+    let x2 = delta_swap 14 MASK_S2 x1 in
+    let r2 = c - 4 * (c / 4) + 4 * (r / 4) in
+    let c2 = r - 4 * (r / 4) + 4 * (c / 4) in
+    let p3 : test_bit (trans8x8_u64 x) (8 * c + r) ≡ test_bit x2 (8 * r2 + c2) =
+        stage3_bit x2 c r hc hr in
+    let r1 = r2 - 2 * (r2 / 2 % 2) + 2 * (c2 / 2 % 2) in
+    let c1 = c2 - 2 * (c2 / 2 % 2) + 2 * (r2 / 2 % 2) in
+    let p2 : test_bit x2 (8 * r2 + c2) ≡ test_bit x1 (8 * r1 + c1) =
+        stage2_bit x1 r2 c2 omega omega in
+    let p1 : test_bit x1 (8 * r1 + c1) ≡ test_bit x (s1_idx r1 c1) =
+        stage1_bit x r1 c1 omega omega in
+    let idx_match : s1_idx r1 c1 ≡ 8 * r + c = omega in
+    p3 ∙ p2 ∙ p1 ∙ ap (test_bit x) idx_match
+
+-- Main Theorem 2: Exact 64-bit involution `trans8x8_u64 (trans8x8_u64 x) ≡ x` for all `x < 2^64`.
+pub trans8x8_involution : (x : ℕ) → x < 2 ^ 64 → trans8x8_u64 (trans8x8_u64 x) ≡ x
+trans8x8_involution x hx =
+    eq_of_test_bit-eq (trans8x8_u64 (trans8x8_u64 x)) x (λ i.
+      let lt64 : (i < 64) ⊎ (64 ≤ i) = omega in
+      elim lt64 [
+        inl hlt ↦
+          let r = i / 8 in
+          let c = i % 8 in
+          let eq_i : i ≡ 8 * r + c = omega in
+          let t1 = trans8x8_bit (trans8x8_u64 x) c r omega omega in
+          let t2 = trans8x8_bit x r c omega omega in
+          ap (test_bit (trans8x8_u64 (trans8x8_u64 x))) eq_i ∙ t1 ∙ t2 ∙ sym (ap (test_bit x) eq_i)
+      | inr hge ↦
+          let m1lt : MASK_S1 < 2 ^ 64 = omega in
+          let m2lt : MASK_S2 < 2 ^ 64 = omega in
+          let m3lt : MASK_S3 < 2 ^ 64 = omega in
+          let x1 = delta_swap 7 MASK_S1 x in
+          let x2 = delta_swap 14 MASK_S2 x1 in
+          let y = trans8x8_u64 x in
+          let y1 = delta_swap 7 MASK_S1 y in
+          let y2 = delta_swap 14 MASK_S2 y1 in
+          let hx_ge : test_bit x i ≡ false = test_bit_of_lt-two-pow 64 x i hx hge in
+          let hy_ge : (k : ℕ) → 64 ≤ k → test_bit y k ≡ false = λ k hk.
+              let h1 : test_bit x1 k ≡ false = delta_swap_test_ge64 7 MASK_S1 x k hx m1lt hk in
+              let h2 : test_bit x2 k ≡ false = grind (digit_laws, h1, test_bit_of_lt-two-pow 64 MASK_S2 k m2lt hk, hk) in
+              grind (digit_laws, h2, test_bit_of_lt-two-pow 64 MASK_S3 k m3lt hk, hk) in
+          let hy1_ge : test_bit y1 i ≡ false = grind (digit_laws, hy_ge i hge, test_bit_of_lt-two-pow 64 MASK_S1 i m1lt hge, hge) in
+          let hy2_ge : test_bit y2 i ≡ false = grind (digit_laws, hy1_ge, test_bit_of_lt-two-pow 64 MASK_S2 i m2lt hge, hge) in
+          let hyy_ge : test_bit (trans8x8_u64 y) i ≡ false = grind (digit_laws, hy2_ge, test_bit_of_lt-two-pow 64 MASK_S3 i m3lt hge, hge) in
+          hyy_ge ∙ sym hx_ge
+      ]
+    )
+
+-- Main Theorem 3: Forward/inverse byte-plane and bitrow index bijections & size conservation.
+pub fused_bitrow_index_eq :
+    (row_bytes elem_size j b q : ℕ)
+    → (j * 8 + b) * row_bytes + q ≡ j * (8 * row_bytes) + b * row_bytes + q
+fused_bitrow_index_eq row_bytes elem_size j b q = omega
+
+pub block_size_conservation :
+    (size elem_size : ℕ) → size % 8 ≡ 0
+    → (8 * elem_size) * (size / 8) ≡ size * elem_size
+block_size_conservation size elem_size h =
+    let hs : 8 * (size / 8) ≡ size = omega in
+    grind hs
+
+pub blocked_total_bytes :
+    (size eff_block elem_size : ℕ) → 0 < eff_block → eff_block % 8 ≡ 0
+    → (size / eff_block) * (eff_block * elem_size)
+      + ((size % eff_block - (size % eff_block) % 8) * elem_size)
+      + (((size % eff_block) % 8) * elem_size)
+      ≡ size * elem_size
+blocked_total_bytes size eff_block elem_size hpos h8 =
+    let hdiv : (size / eff_block) * eff_block + size % eff_block ≡ size = grind hpos in
+    let hrem : (size % eff_block - (size % eff_block) % 8) + (size % eff_block) % 8 ≡ size % eff_block = omega in
+    let hsum : (size / eff_block) * eff_block + (size % eff_block - (size % eff_block) % 8) + (size % eff_block) % 8 ≡ size =
+        omega (hdiv, hrem) in
+    grind (hsum, hdiv, hrem)

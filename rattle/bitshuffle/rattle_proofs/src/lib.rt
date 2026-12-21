@@ -1,0 +1,250 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for proved `kiyo-masui/bitshuffle` Regime A kernels.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e2_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 2 ≤ length input.now)
+        × (size * 2 ≤ length output.old)
+        × (size * 2 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 2)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::trans_bit_elem_e2_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e4_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 4 ≤ length input.now)
+        × (size * 4 ≤ length output.old)
+        × (size * 4 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 4)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::trans_bit_elem_e4_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e8_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 8 ≤ length input.now)
+        × (size * 8 ≤ length output.old)
+        × (size * 8 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 8)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::trans_bit_elem_e8_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e2_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 2 ≤ length input.now)
+        × (size * 2 ≤ length output.old)
+        × (size * 2 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 2)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::untrans_bit_elem_e2_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e4_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 4 ≤ length input.now)
+        × (size * 4 ≤ length output.old)
+        × (size * 4 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 4)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::untrans_bit_elem_e4_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e8_base(
+    input: &[u8],
+    output: &mut [u8],
+    scratch: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 8 ≤ length input.now)
+        × (size * 8 ≤ length output.old)
+        × (size * 8 ≤ length scratch.old)
+    }
+    ensures {
+        (result ≡ size * 8)
+        × (length output.new ≡ length output.old)
+        × (length scratch.new ≡ length scratch.old)
+    }
+{
+    bitshuffle_base::untrans_bit_elem_e8_base(input, output, scratch, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e2_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 2 ≤ length input.now)
+        × (size * 2 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 2)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::trans_bit_elem_e2_opt(input, output, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e4_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 4 ≤ length input.now)
+        × (size * 4 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 4)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::trans_bit_elem_e4_opt(input, output, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_trans_e8_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 8 ≤ length input.now)
+        × (size * 8 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 8)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::trans_bit_elem_e8_opt(input, output, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e2_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 2 ≤ length input.now)
+        × (size * 2 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 2)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::untrans_bit_elem_e2_opt(input, output, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e4_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 4 ≤ length input.now)
+        × (size * 4 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 4)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::untrans_bit_elem_e4_opt(input, output, size)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bitshuffle_rattle_untrans_e8_opt(
+    input: &[u8],
+    output: &mut [u8],
+    size: usize,
+) -> usize
+    requires {
+        (size % 8 ≡ 0)
+        × (size * 8 ≤ length input.now)
+        × (size * 8 ≤ length output.old)
+    }
+    ensures {
+        (result ≡ size * 8)
+        × (length output.new ≡ length output.old)
+    }
+{
+    bitshuffle_opt::untrans_bit_elem_e8_opt(input, output, size)
+}

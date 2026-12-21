@@ -1,0 +1,30 @@
+-- Mechanized 4-wide `u64x4` SWAR 8x8 bit-matrix transpose specifications for `bitshuffle_opt`.
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌/◌, ◌^◌
+from RattleGenerated.Prelude use bit_and, bit_xor
+from native.List use get_or
+from std.List use List
+
+abbrev pub MASK_S1 : ℕ
+MASK_S1 = 47851476196393130
+
+abbrev pub MASK_S2 : ℕ
+MASK_S2 = 225176545447116
+
+abbrev pub MASK_S3 : ℕ
+MASK_S3 = 4042322160
+
+abbrev pub U64_MOD : ℕ
+U64_MOD = 2 ^ 64
+
+abbrev pub delta_swap : ℕ → ℕ → ℕ → ℕ
+delta_swap d m x =
+    let t = bit_and (bit_xor x (x / 2 ^ d)) m in
+    bit_xor (bit_xor x t) (t * 2 ^ d % U64_MOD)
+
+abbrev pub trans8x8_u64 : ℕ → ℕ
+trans8x8_u64 x =
+    delta_swap 28 MASK_S3 (delta_swap 14 MASK_S2 (delta_swap 7 MASK_S1 x))
+
+abbrev pub lane_u64 : List ℕ → ℕ → ℕ
+lane_u64 xs l = get_or xs l 0

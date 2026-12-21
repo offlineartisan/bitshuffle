@@ -1,0 +1,93 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌≤◌
+from Rattle.bitshuffle_opt.crate.given use
+    trans_bit_elem_e2_opt-given,
+    trans_bit_elem_e4_opt-given,
+    trans_bit_elem_e8_opt-given,
+    untrans_bit_elem_e2_opt-given,
+    untrans_bit_elem_e4_opt-given,
+    untrans_bit_elem_e8_opt-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub trans_bit_elem_e2_opt {𝓁} : trans_bit_elem_e2_opt-given {𝓁, _}
+trans_bit_elem_e2_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 2) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 2 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}
+
+abbrev pub trans_bit_elem_e4_opt {𝓁} : trans_bit_elem_e4_opt-given {𝓁, _}
+trans_bit_elem_e4_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 4) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 4 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}
+
+abbrev pub trans_bit_elem_e8_opt {𝓁} : trans_bit_elem_e8_opt-given {𝓁, _}
+trans_bit_elem_e8_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 8 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}
+
+abbrev pub untrans_bit_elem_e2_opt {𝓁} : untrans_bit_elem_e2_opt-given {𝓁, _}
+untrans_bit_elem_e2_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-t = λ now. (now.t ≤ 4) × (length now.output.old ≡ length now.args.output.old);
+  loop-t-measure = λ now. 4 - now.t;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 2) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 2 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}
+
+abbrev pub untrans_bit_elem_e4_opt {𝓁} : untrans_bit_elem_e4_opt-given {𝓁, _}
+untrans_bit_elem_e4_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-t = λ now. (now.t ≤ 4) × (length now.output.old ≡ length now.args.output.old);
+  loop-t-measure = λ now. 4 - now.t;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 4) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 4 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}
+
+abbrev pub untrans_bit_elem_e8_opt {𝓁} : untrans_bit_elem_e8_opt-given {𝓁, _}
+untrans_bit_elem_e8_opt = record {
+  loop-q = λ now. (now.q ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-jp = λ now. (now.jp ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-jp-measure = λ now. 8 - now.jp;
+  loop-t = λ now. (now.t ≤ 4) × (length now.output.old ≡ length now.args.output.old);
+  loop-t-measure = λ now. 4 - now.t;
+  loop-qt = λ now. (now.qt ≤ now.row_bytes) × (length now.output.old ≡ length now.args.output.old);
+  loop-qt-measure = λ now. now.row_bytes - now.qt;
+  loop-j = λ now. (now.j ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-j-measure = λ now. 8 - now.j;
+  loop-k = λ now. (now.k ≤ 8) × (length now.output.old ≡ length now.args.output.old);
+  loop-k-measure = λ now. 8 - now.k;
+}

@@ -1,0 +1,32 @@
+load("@rattle//bazel:rules.bzl", "rattle_exports", "rattle_join", "rattle_library")
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+rattle_library(
+    name = "bitshuffle_bridge",
+    deps = [
+        "@rattle//library/std",
+        "//bitshuffle/base:bitshuffle_base",
+        "//bitshuffle/opt:bitshuffle_opt",
+    ],
+)
+
+rattle_exports(
+    name = "exports",
+    crate = ":bitshuffle_bridge",
+)
+
+cc_binary(
+    name = "image",
+    linkshared = True,
+    linkopts = ["-fuse-ld=bfd"],
+    tags = ["manual"],
+    deps = [":exports"],
+)
+
+rattle_join(
+    name = "libbitshuffle_rattle.so",
+    crate = ":bitshuffle_bridge",
+    image = ":image",
+    o3 = True,
+    whole_program = True,
+)

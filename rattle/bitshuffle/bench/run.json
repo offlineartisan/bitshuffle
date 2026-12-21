@@ -1,0 +1,95 @@
+{
+  "slug": "bitshuffle",
+  "rounds": 15,
+  "seed": 20261221,
+  "cpu": 0,
+  "machine": "x86_64",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "git_head": "cf74820ee",
+  "summary": {
+    "bitshuffle_e2_65536": {
+      "bytes": 131072,
+      "orig_us": 122.98,
+      "rattle_opt_us": 9.56,
+      "backport_us": 15.13,
+      "orig_mbs": 1065.7993169621077,
+      "rattle_opt_mbs": 13710.460251046024,
+      "backport_mbs": 8663.053536021149,
+      "rattle_speedup": 12.864016736401673,
+      "backport_speedup": 8.128222075346992,
+      "capture_pct": 95.08904955034386
+    },
+    "bitunshuffle_e2_65536": {
+      "bytes": 131072,
+      "orig_us": 123.57,
+      "rattle_opt_us": 10.73,
+      "backport_us": 8.72,
+      "orig_mbs": 1060.7105284454155,
+      "rattle_opt_mbs": 12215.47064305685,
+      "backport_mbs": 15031.192660550458,
+      "rattle_speedup": 11.516309412861135,
+      "backport_speedup": 14.170871559633026,
+      "capture_pct": 101.78128323289614
+    },
+    "bitshuffle_e4_65536": {
+      "bytes": 262144,
+      "orig_us": 252.02,
+      "rattle_opt_us": 20.36,
+      "backport_us": 31.86,
+      "orig_mbs": 1040.171414967066,
+      "rattle_opt_mbs": 12875.442043222005,
+      "backport_mbs": 8227.997489014439,
+      "rattle_speedup": 12.37819253438114,
+      "backport_speedup": 7.91023226616447,
+      "capture_pct": 95.0358283691617
+    },
+    "bitunshuffle_e4_65536": {
+      "bytes": 262144,
+      "orig_us": 248.06,
+      "rattle_opt_us": 22.92,
+      "backport_us": 18.97,
+      "orig_mbs": 1056.7765863097638,
+      "rattle_opt_mbs": 11437.347294938918,
+      "backport_mbs": 13818.871903004745,
+      "rattle_speedup": 10.82286212914485,
+      "backport_speedup": 13.076436478650502,
+      "capture_pct": 101.75446388913565
+    },
+    "bitshuffle_e8_65536": {
+      "bytes": 524288,
+      "orig_us": 481.67,
+      "rattle_opt_us": 58.06,
+      "backport_us": 67.44,
+      "orig_mbs": 1088.4796645005918,
+      "rattle_opt_mbs": 9030.106786083361,
+      "backport_mbs": 7774.139976275208,
+      "rattle_speedup": 8.29607302790217,
+      "backport_speedup": 7.142200474495849,
+      "capture_pct": 97.78569911003045
+    },
+    "bitunshuffle_e8_65536": {
+      "bytes": 524288,
+      "orig_us": 504.94,
+      "rattle_opt_us": 63.36,
+      "backport_us": 44.91,
+      "orig_mbs": 1038.3174238523388,
+      "rattle_opt_mbs": 8274.747474747475,
+      "backport_mbs": 11674.192830104656,
+      "rattle_speedup": 7.969381313131313,
+      "backport_speedup": 11.243375640169228,
+      "capture_pct": 104.17817835952714
+    },
+    "end_to_end": {
+      "bytes": 1835008,
+      "orig_us": 1736.59,
+      "rattle_opt_us": 183.19,
+      "backport_us": 236.29,
+      "orig_mbs": 1056.6731352823638,
+      "rattle_opt_mbs": 10016.965991593428,
+      "backport_mbs": 7765.914765753947,
+      "rattle_speedup": 9.479720508761394,
+      "backport_speedup": 7.349401159592027,
+      "capture_pct": 96.58169177288529
+    }
+  }
+}

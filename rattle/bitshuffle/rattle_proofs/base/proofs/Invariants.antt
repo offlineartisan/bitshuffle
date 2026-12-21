@@ -1,0 +1,227 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.bitshuffle_base.crate.given use
+    trans_bit_elem_e2_base-given,
+    trans_bit_elem_e4_base-given,
+    trans_bit_elem_e8_base-given,
+    untrans_bit_elem_e2_base-given,
+    untrans_bit_elem_e4_base-given,
+    untrans_bit_elem_e8_base-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub trans_bit_elem_e2_base {𝓁} : trans_bit_elem_e2_base-given {𝓁, _}
+trans_bit_elem_e2_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.args.size)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-i-measure = λ now. now.args.size - now.i;
+  loop-ii = λ now.
+    (now.ii ≤ now.nbyte_bitrow)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-ii-measure = λ now. now.nbyte_bitrow - now.ii;
+  loop-kk = λ now.
+    (now.kk ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-kk-measure = λ now. 8 - now.kk;
+  loop-b = λ now.
+    (now.b ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-b-measure = λ now. 8 - now.b;
+  loop-j = λ now.
+    (now.j ≤ 2)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 2 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+}
+
+abbrev pub trans_bit_elem_e4_base {𝓁} : trans_bit_elem_e4_base-given {𝓁, _}
+trans_bit_elem_e4_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.args.size)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-i-measure = λ now. now.args.size - now.i;
+  loop-j = λ now.
+    (now.j ≤ 4)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 4 - now.j;
+  loop-ii = λ now.
+    (now.ii ≤ now.nbyte_bitrow)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-ii-measure = λ now. now.nbyte_bitrow - now.ii;
+  loop-kk = λ now.
+    (now.kk ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-kk-measure = λ now. 8 - now.kk;
+  loop-b = λ now.
+    (now.b ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-b-measure = λ now. 8 - now.b;
+  loop-j-2 = λ now.
+    (now.j ≤ 4)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-2-measure = λ now. 4 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+}
+
+abbrev pub trans_bit_elem_e8_base {𝓁} : trans_bit_elem_e8_base-given {𝓁, _}
+trans_bit_elem_e8_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.args.size)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-i-measure = λ now. now.args.size - now.i;
+  loop-j = λ now.
+    (now.j ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 8 - now.j;
+  loop-ii = λ now.
+    (now.ii ≤ now.nbyte_bitrow)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-ii-measure = λ now. now.nbyte_bitrow - now.ii;
+  loop-kk = λ now.
+    (now.kk ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-kk-measure = λ now. 8 - now.kk;
+  loop-b = λ now.
+    (now.b ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-b-measure = λ now. 8 - now.b;
+  loop-j-2 = λ now.
+    (now.j ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-2-measure = λ now. 8 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+}
+
+abbrev pub untrans_bit_elem_e2_base {𝓁} : untrans_bit_elem_e2_base-given {𝓁, _}
+untrans_bit_elem_e2_base = record {
+  loop-j = λ now.
+    (now.j ≤ 2)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 2 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-k = λ now.
+    (now.k ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k-measure = λ now. 8 - now.k;
+  loop-g = λ now.
+    (now.g ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-g-measure = λ now. now.row_bytes - now.g;
+  loop-j2 = λ now.
+    (now.j2 ≤ 2)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j2-measure = λ now. 2 - now.j2;
+  loop-k2 = λ now.
+    (now.k2 ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k2-measure = λ now. 8 - now.k2;
+}
+
+abbrev pub untrans_bit_elem_e4_base {𝓁} : untrans_bit_elem_e4_base-given {𝓁, _}
+untrans_bit_elem_e4_base = record {
+  loop-j = λ now.
+    (now.j ≤ 4)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 4 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-k = λ now.
+    (now.k ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k-measure = λ now. 8 - now.k;
+  loop-g = λ now.
+    (now.g ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-g-measure = λ now. now.row_bytes - now.g;
+  loop-j2 = λ now.
+    (now.j2 ≤ 4)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j2-measure = λ now. 4 - now.j2;
+  loop-k2 = λ now.
+    (now.k2 ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k2-measure = λ now. 8 - now.k2;
+}
+
+abbrev pub untrans_bit_elem_e8_base {𝓁} : untrans_bit_elem_e8_base-given {𝓁, _}
+untrans_bit_elem_e8_base = record {
+  loop-j = λ now.
+    (now.j ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j-measure = λ now. 8 - now.j;
+  loop-q = λ now.
+    (now.q ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-q-measure = λ now. now.row_bytes - now.q;
+  loop-k = λ now.
+    (now.k ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k-measure = λ now. 8 - now.k;
+  loop-g = λ now.
+    (now.g ≤ now.row_bytes)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-g-measure = λ now. now.row_bytes - now.g;
+  loop-j2 = λ now.
+    (now.j2 ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-j2-measure = λ now. 8 - now.j2;
+  loop-k2 = λ now.
+    (now.k2 ≤ 8)
+    × (length now.output.old ≡ length now.args.output.old)
+    × (length now.scratch.old ≡ length now.args.scratch.old);
+  loop-k2-measure = λ now. 8 - now.k2;
+}
