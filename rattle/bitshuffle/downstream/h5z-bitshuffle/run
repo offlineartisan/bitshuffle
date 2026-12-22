@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEMO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORK="$DEMO_DIR/work"
+
+if [[ ! -x "$WORK/h5_driver" || ! -f "$WORK/plugins/rattle/libh5bshuf.so" || ! -f "$WORK/plugins/backport/libh5bshuf.so" ]]; then
+    "$DEMO_DIR/build"
+fi
+
+python3 "$DEMO_DIR/bench_h5z.py" "$@"

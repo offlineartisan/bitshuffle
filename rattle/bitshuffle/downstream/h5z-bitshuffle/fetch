@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEMO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$DEMO_DIR/../../../.." && pwd)"
+UPSTREAM_DIR="$REPO_ROOT/dsp_flow/bitshuffle/upstream"
+RATTLE_SO="$REPO_ROOT/prototypes/bazel-bin/bitshuffle/libbitshuffle_rattle.so"
+
+EXPECTED_COMMIT="54b949450d3c8fbac57d7968d4a4c35861cc038a"
+
+if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
+    echo "ERROR: Missing upstream bitshuffle repo at $UPSTREAM_DIR" >&2
+    exit 1
+fi
+
+ACTUAL_COMMIT="$(git -C "$UPSTREAM_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+    echo "ERROR: Upstream bitshuffle commit mismatch: got $ACTUAL_COMMIT, expected $EXPECTED_COMMIT" >&2
+    exit 1
+fi
+
+for f in \
+    "$UPSTREAM_DIR/src/bitshuffle.c" \
+    "$UPSTREAM_DIR/src/bitshuffle_core.c" \
+    "$UPSTREAM_DIR/src/bshuf_h5filter.c" \
+    "$UPSTREAM_DIR/src/bshuf_h5plugin.c" \
+    "$UPSTREAM_DIR/src/iochain.c" \
+    "$UPSTREAM_DIR/lz4/lz4.c" \
+    "$UPSTREAM_DIR/lz4/lz4.h"; do
+    if [[ ! -f "$f" ]]; then
+        echo "ERROR: Missing required upstream source file: $f" >&2
+        exit 1
+    fi
+done
+
+for tool in h5repack h5diff gcc cargo rustc python3; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "ERROR: Required tool not found on PATH: $tool" >&2
+        exit 1
+    fi
+done
+
+if [[ ! -f /usr/include/hdf5.h ]]; then
+    echo "ERROR: /usr/include/hdf5.h not found" >&2
+    exit 1
+fi
+
+if [[ ! -f "$RATTLE_SO" ]]; then
+    echo "ERROR: Proved Rattle shared library not found at $RATTLE_SO" >&2
+    exit 1
+fi
+
+echo "Verified upstream bitshuffle: $ACTUAL_COMMIT"
+echo "Verified h5repack: $(h5repack --version)"
+echo "Verified bundled LZ4: $(sha256sum "$UPSTREAM_DIR/lz4/lz4.c" | awk '{print $1}')"
+echo "Verified Rattle lib: $(sha256sum "$RATTLE_SO" | awk '{print $1}')"

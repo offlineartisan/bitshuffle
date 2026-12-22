@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "bitshuffle_backport_ffi"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+bitshuffle_gedk = { path = "../../../gedk_app" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
